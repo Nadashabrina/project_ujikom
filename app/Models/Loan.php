@@ -12,8 +12,11 @@ class Loan extends Model
     protected $fillable = [
         'nama_peminjam',
         'user_id',
-        'tool_id',
+        'book_id',
         'jumlah',
+        'jumlah_baik',
+        'jumlah_rusak',
+        'jumlah_hilang',
         'jumlah_kembali_baik',
         'jumlah_kembali_rusak',
         'jumlah_kembali_hilang',
@@ -27,17 +30,33 @@ class Loan extends Model
         'alasan_denda',
         'denda',
         'denda_status',
-        'status'
+        'status',
+        'return_request_at',
+        'validated_at',
+        'validated_by'
     ];
 
-    public function tool()
+    protected $casts = [
+        'tanggal_pinjam' => 'date',
+        'tanggal_kembali_target' => 'date',
+        'tanggal_kembali' => 'date',
+        'return_request_at' => 'datetime',
+        'validated_at' => 'datetime',
+    ];
+
+    public function book()
     {
-        return $this->belongsTo(Tool::class);
+        return $this->belongsTo(Book::class);
     }
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function validator()
+    {
+        return $this->belongsTo(User::class, 'validated_by');
     }
 
     public function dendaPayments()

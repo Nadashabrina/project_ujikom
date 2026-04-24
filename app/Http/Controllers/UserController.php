@@ -25,10 +25,13 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
-            'role' => 'required|in:admin,siswa,petugas',
+            'role' => 'required|in:admin,siswa',
+            'kelas' => 'required_if:role,siswa|nullable|string',
         ]);
 
-        $validated['password'] = Hash::make($validated['password']);
+        if (isset($validated['password'])) {
+            $validated['password'] = Hash::make($validated['password']);
+        }
         User::create($validated);
 
         return redirect()->route('users.index')->with('success', 'User berhasil ditambahkan');
@@ -45,7 +48,8 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $user->id,
             'password' => 'nullable|string|min:8|confirmed',
-            'role' => 'required|in:admin,siswa,petugas',
+            'role' => 'required|in:admin,siswa',
+            'kelas' => 'required_if:role,siswa|nullable|string',
         ]);
 
         if ($validated['password']) {

@@ -10,11 +10,23 @@ class Book extends Model
     use HasFactory;
 
     protected $fillable = [
+        'category_id',
         'kode_buku',
-        'judul',
-        'pengarang',
+        'judul_buku',
+        'penulis',
         'penerbit',
-        'tahun',
-        'stok'
+        'tahun_terbit',
+        'stok',
+        'harga_buku'
     ];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function loans()
+    {
+        return $this->hasMany(Loan::class);
+    }
 }

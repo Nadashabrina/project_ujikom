@@ -3,29 +3,28 @@
 @section('content')
 
 <!-- Welcome Banner -->
-<div class="mb-8 bg-gradient-to-r from-sky-500 to-cyan-500 rounded-2xl p-8 shadow-xl text-black">
+<div class="mb-8 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-8 shadow-xl text-white">
     <h1 class="text-3xl font-bold">
         Halo, {{ auth()->user()->name }} 👋
     </h1>
     <p class="mt-2 opacity-90">
-        Selamat datang di Sistem Inventaris. Kelola alat, peminjaman, dan pengguna dengan mudah hari ini.
+        Selamat datang di Perpustakaan Digital. Kelola buku, peminjaman, dan siswa dengan mudah hari ini.
     </p>
 </div>
-
 
 <!-- STATISTICS -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
 
-    <!-- Total Alat -->
+    <!-- Total Buku -->
     <div class="bg-white rounded-2xl shadow-md p-6 border-l-4 border-blue-500 hover:shadow-xl transition">
         <div class="flex justify-between items-center">
             <div>
-                <p class="text-gray-500 text-sm">Total Alat</p>
-                <h2 class="text-3xl font-bold text-gray-800 mt-2">
-                    {{ \App\Models\Tool::count() }}
+                <p class="text-gray-500 text-sm font-bold uppercase tracking-wider">Total Buku</p>
+                <h2 class="text-3xl font-extrabold text-gray-800 mt-2">
+                    {{ \App\Models\Book::count() }}
                 </h2>
             </div>
-            <div class="text-4xl">📦</div>
+            <div class="text-4xl">📖</div>
         </div>
     </div>
 
@@ -33,12 +32,12 @@
     <div class="bg-white rounded-2xl shadow-md p-6 border-l-4 border-green-500 hover:shadow-xl transition">
         <div class="flex justify-between items-center">
             <div>
-                <p class="text-gray-500 text-sm">Total Peminjaman</p>
-                <h2 class="text-3xl font-bold text-gray-800 mt-2">
+                <p class="text-gray-500 text-sm font-bold uppercase tracking-wider">Total Peminjaman</p>
+                <h2 class="text-3xl font-extrabold text-gray-800 mt-2">
                     {{ \App\Models\Loan::count() }}
                 </h2>
             </div>
-            <div class="text-4xl">📊</div>
+            <div class="text-4xl">🔄</div>
         </div>
     </div>
 
@@ -46,9 +45,9 @@
     <div class="bg-white rounded-2xl shadow-md p-6 border-l-4 border-yellow-500 hover:shadow-xl transition">
         <div class="flex justify-between items-center">
             <div>
-                <p class="text-gray-500 text-sm">Sedang Dipinjam</p>
-                <h2 class="text-3xl font-bold text-gray-800 mt-2">
-                    {{ \App\Models\Loan::whereNull('tanggal_kembali')->count() }}
+                <p class="text-gray-500 text-sm font-bold uppercase tracking-wider">Sedang Dipinjam</p>
+                <h2 class="text-3xl font-extrabold text-gray-800 mt-2">
+                    {{ \App\Models\Loan::where('status', 'approved')->count() }}
                 </h2>
             </div>
             <div class="text-4xl">⏳</div>
@@ -59,9 +58,9 @@
     <div class="bg-white rounded-2xl shadow-md p-6 border-l-4 border-purple-500 hover:shadow-xl transition">
         <div class="flex justify-between items-center">
             <div>
-                <p class="text-gray-500 text-sm">Total Pengguna</p>
-                <h2 class="text-3xl font-bold text-gray-800 mt-2">
-                    {{ \App\Models\User::count() }}
+                <p class="text-gray-500 text-sm font-bold uppercase tracking-wider">Total Siswa</p>
+                <h2 class="text-3xl font-extrabold text-gray-800 mt-2">
+                    {{ \App\Models\User::where('role', 'siswa')->count() }}
                 </h2>
             </div>
             <div class="text-4xl">👥</div>
@@ -75,7 +74,7 @@
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-3">
 
     <!-- Peminjaman Terbaru -->
-    <div class="bg-white rounded-2xl shadow-lg p-6">
+    <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
 
         <div class="flex justify-between items-center mb-5">
             <h2 class="text-lg font-bold text-gray-800">
@@ -84,38 +83,45 @@
         </div>
 
         @php
-            $loans = \App\Models\Loan::latest()->take(10)->get();
+            $loans = \App\Models\Loan::with(['user', 'book'])->latest()->take(10)->get();
         @endphp
 
-        <div class="space-y-3 max-h-[320px] overflow-y-auto pr-2">
+        <div class="space-y-3 max-h-[400px] overflow-y-auto pr-2">
 
             @forelse($loans as $loan)
-            <div class="flex justify-between items-center p-3 rounded-xl border hover:bg-gray-50 transition">
+            <div class="flex justify-between items-center p-4 rounded-xl border border-gray-50 hover:bg-gray-50 transition">
 
                 <div>
-                    <p class="font-semibold text-gray-800">
+                    <p class="font-bold text-gray-800">
                         {{ $loan->user->name ?? 'User' }}
                     </p>
-                    <p class="text-sm text-gray-500">
-                        {{ $loan->tool->nama_alat ?? 'Alat' }}
+                    <p class="text-sm text-blue-600 font-medium">
+                        {{ $loan->book->judul_buku ?? 'Buku' }}
                     </p>
                 </div>
 
-                @if($loan->tanggal_kembali)
-                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-green-100 text-green-700">
-                        Dikembalikan
-                    </span>
-                @else
-                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-yellow-100 text-yellow-700">
-                        Dipinjam
-                    </span>
-                @endif
+                <div>
+                    @if($loan->status === 'returned')
+                        <span class="text-[10px] font-extrabold px-3 py-1 rounded-full bg-green-100 text-green-700 uppercase tracking-tighter">
+                            Dikembalikan
+                        </span>
+                    @elseif($loan->status === 'approved')
+                        <span class="text-[10px] font-extrabold px-3 py-1 rounded-full bg-blue-100 text-blue-700 uppercase tracking-tighter">
+                            Dipinjam
+                        </span>
+                    @else
+                        <span class="text-[10px] font-extrabold px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 uppercase tracking-tighter">
+                            Pending
+                        </span>
+                    @endif
+                </div>
 
             </div>
             @empty
-                <p class="text-center text-gray-400 py-6">
-                    Belum ada peminjaman
-                </p>
+                <div class="flex flex-col items-center py-10">
+                    <div class="text-4xl mb-2 opacity-20">📭</div>
+                    <p class="text-center text-gray-400">Belum ada peminjaman</p>
+                </div>
             @endforelse
 
         </div>
@@ -123,42 +129,43 @@
     </div>
 
 
-    <!-- Alat Tersedia -->
-    <div class="bg-white rounded-2xl shadow-lg p-6">
+    <!-- Buku Terpopuler / Tersedia -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
 
         <div class="flex justify-between items-center mb-5">
             <h2 class="text-lg font-bold text-gray-800">
-                Alat Tersedia
+                Koleksi Buku Terbaru
             </h2>
         </div>
 
         @php
-            $tools = \App\Models\Tool::where('stok', '>', 0)->take(10)->get();
+            $books = \App\Models\Book::latest()->take(10)->get();
         @endphp
 
-        <div class="space-y-3 max-h-[320px] overflow-y-auto pr-2">
+        <div class="space-y-3 max-h-[400px] overflow-y-auto pr-2">
 
-            @forelse($tools as $tool)
-            <div class="flex justify-between items-center p-3 rounded-xl border hover:bg-gray-50 transition">
+            @forelse($books as $book)
+            <div class="flex justify-between items-center p-4 rounded-xl border border-gray-50 hover:bg-gray-50 transition">
 
                 <div>
-                    <p class="font-semibold text-gray-800">
-                        {{ $tool->nama_alat }}
+                    <p class="font-bold text-gray-800">
+                        {{ $book->judul_buku }}
                     </p>
                     <p class="text-sm text-gray-500">
-                        Stok: {{ $tool->stok }}
+                        Stok: <span class="font-bold text-gray-700">{{ $book->stok }}</span>
                     </p>
                 </div>
 
-                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 text-blue-700">
-                    Tersedia
-                </span>
+                <div class="text-xs font-bold text-gray-400">
+                    {{ $book->kode_buku }}
+                </div>
 
             </div>
             @empty
-                <p class="text-center text-gray-400 py-6">
-                    Tidak ada alat tersedia
-                </p>
+                <div class="flex flex-col items-center py-10">
+                    <div class="text-4xl mb-2 opacity-20">📚</div>
+                    <p class="text-center text-gray-400">Tidak ada buku tersedia</p>
+                </div>
             @endforelse
 
         </div>

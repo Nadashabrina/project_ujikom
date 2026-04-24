@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Models\Category;
 
@@ -11,16 +10,16 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            ['nama_kategori' => 'Perkakas Tangan', 'deskripsi' => 'Alat-alat perkakas manual seperti palu, obeng, tang, dan kunci'],
-            ['nama_kategori' => 'Peralatan Laboratorium', 'deskripsi' => 'Peralatan untuk praktik laboratorium dan penelitian'],
-            ['nama_kategori' => 'Peralatan Komputer', 'deskripsi' => 'Hardware dan aksesori komputer'],
-            ['nama_kategori' => 'Peralatan Olahraga', 'deskripsi' => 'Alat-alat untuk kegiatan olahraga dan kebugaran'],
-            ['nama_kategori' => 'Peralatan Mesin', 'deskripsi' => 'Mesin-mesin dan peralatan workshop'],
-            ['nama_kategori' => 'Peralatan Elektronika', 'deskripsi' => 'Peralatan untuk praktik dan reparasi elektronika'],
+            ['nama_kategori' => 'Fiksi', 'deskripsi' => 'Buku-buku imajinatif seperti novel, cerpen, dan roman.'],
+            ['nama_kategori' => 'Non-Fiksi', 'deskripsi' => 'Buku-buku berdasarkan fakta dan informasi nyata.'],
+            ['nama_kategori' => 'Teknologi', 'deskripsi' => 'Buku-buku tentang pemrograman, IT, dan rekayasa perangkat lunak.'],
+            ['nama_kategori' => 'Sains', 'deskripsi' => 'Buku-buku tentang ilmu pengetahuan alam dan matematika.'],
+            ['nama_kategori' => 'Sejarah', 'deskripsi' => 'Buku-buku yang membahas peristiwa masa lalu dan tokoh sejarah.'],
+            ['nama_kategori' => 'Agama', 'deskripsi' => 'Buku-buku tentang ilmu agama dan spiritualitas.'],
         ];
 
         foreach ($categories as $category) {
-            Category::firstOrCreate(
+            Category::updateOrCreate(
                 ['nama_kategori' => $category['nama_kategori']],
                 ['deskripsi' => $category['deskripsi']]
             );

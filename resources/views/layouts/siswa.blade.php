@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Siswa - UKK Alat</title>
+    <title>Siswa - Perpustakaan Digital</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
@@ -16,9 +16,9 @@
         <!-- LOGO -->
         <div class="px-6 py-5 border-b bg-gradient-to-r from-emerald-500 to-teal-400 text-white">
             <h1 class="text-xl font-bold tracking-wide flex items-center gap-2">
-                🎒 <span>UKK Alat</span>
+                🎒 <span>Perpustakaan</span>
             </h1>
-            <p class="text-xs opacity-80">Sistem Peminjaman Alat</p>
+            <p class="text-xs opacity-80">Sistem Peminjaman Buku</p>
         </div>
 
         <!-- USER INFO -->
@@ -38,40 +38,34 @@
             <!-- DASHBOARD -->
             <a href="{{ route('dashboard') }}"
                class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('dashboard') ? 'bg-emerald-500 text-white shadow' : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-600' }}">
+               {{ request()->routeIs('siswa.dashboard') ? 'bg-emerald-500 text-white shadow' : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-600' }}">
                 🏠 Dashboard
             </a>
 
             <!-- MENU SISWA -->
             <p class="pt-4 text-xs font-bold text-gray-400 uppercase">Menu Siswa</p>
 
-            <a href="{{ route('siswa.tools') }}"
+            <a href="{{ route('siswa.books.index') }}"
                class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('tools*') ? 'bg-emerald-500 text-white shadow' : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-600' }}">
-                📦 Daftar Alat
+               {{ request()->routeIs('siswa.books.index') ? 'bg-emerald-500 text-white shadow' : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-600' }}">
+                📖 Daftar Buku
             </a>
 
-            <a href="{{ route('siswa.loans.create') }}"
+            <a href="{{ route('loans.create') }}"
                class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('siswa/loans/create*') ? 'bg-emerald-500 text-white shadow' : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-600' }}">
-                ➕ Ajukan Pinjaman
+               {{ request()->routeIs('loans.create') ? 'bg-emerald-500 text-white shadow' : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-600' }}">
+                ➕ Pinjam Buku
             </a>
 
-            <a href="{{ route('siswa.loans.index') }}"
+            <a href="{{ route('loans.index') }}"
                class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('siswa/loans*') && !request()->is('siswa/loans/create*') ? 'bg-emerald-500 text-white shadow' : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-600' }}">
-                ↩️ Kembalikan Alat
+               {{ request()->routeIs('loans.index') ? 'bg-emerald-500 text-white shadow' : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-600' }}">
+                🔄 Pinjaman Saya
             </a>
 
-            <a href="{{ route('siswa.riwayat-peminjaman') }}"
+            <a href="{{ route('siswa.payments.index') }}"
                class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('siswa/riwayat-peminjaman*') ? 'bg-emerald-500 text-white shadow' : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-600' }}">
-                📚 Riwayat Peminjaman
-            </a>
-
-            <a href="{{ route('siswa.denda-payments.index') }}"
-               class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('siswa/denda-payments*') ? 'bg-emerald-500 text-white shadow' : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-600' }}">
+               {{ request()->routeIs('siswa.payments.*') ? 'bg-emerald-500 text-white shadow' : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-600' }}">
                 💰 Pembayaran Denda
             </a>
         </nav>

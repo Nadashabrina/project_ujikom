@@ -16,7 +16,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Seed categories first
-        $this->call(CategorySeeder::class);
+        $this->call([
+            CategorySeeder::class,
+            AdminSeeder::class,
+            BookSeeder::class,
+        ]);
 
         // Create test users
         User::factory()->create([

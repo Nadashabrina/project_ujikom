@@ -30,23 +30,20 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'kelas' => ['required', 'string', 'in:10 PPLG 1,10 PPLG 2,10 PPLG 3,11 PPLG 1,11 PPLG 2,11 PPLG 3,12 PPLG 1,12 PPLG 2,12 PPLG 3'],
         ]);
 
-        // Insert directly with role = 'siswa'
-        $userId = DB::table('users')->insertGetId([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
             'role' => 'siswa',
-            'created_at' => now(),
-            'updated_at' => now(),
+            'kelas' => $request->kelas,
         ]);
-
-        $user = User::findOrFail($userId);
 
         event(new Registered($user));
 

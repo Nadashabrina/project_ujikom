@@ -3,146 +3,134 @@
 @section('content')
 
 <!-- Header -->
-<div class="mb-8 rounded-lg p-8 shadow-lg" style="background-color: #CDEDEA;">
-    <h1 class="text-4xl font-bold drop-shadow-md" style="color: #374151;">
-        Halo, {{ auth()->user()->name }}! 👋
-    </h1>
-    <p class="mt-2 drop-shadow-sm" style="color: #374151;">
-        Selamat datang di sistem Inventaris
-    </p>
+<div class="mb-8 rounded-3xl p-8 shadow-lg bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white relative overflow-hidden">
+    <div class="absolute inset-0 bg-white/10 backdrop-blur-sm"></div>
+    <div class="relative z-10">
+        <h1 class="text-4xl font-extrabold">
+            Halo, {{ auth()->user()->name }} 👋
+        </h1>
+        <p class="mt-2 text-sm opacity-90">
+            Selamat datang di Perpustakaan Digital. Jelajahi dan pinjam buku favoritmu 📚
+        </p>
+    </div>
 </div>
 
 <!-- Statistik -->
 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
 
-    <!-- Peminjaman Aktif -->
-    <div class="rounded-lg shadow-lg p-6" style="background-color: #FFF1E6;">
-        <p class="text-sm font-semibold">📦 Peminjaman Aktif</p>
-        <p class="text-3xl font-bold mt-2">
+    <!-- Card -->
+    <div class="bg-white rounded-3xl p-6 shadow hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+            <p class="text-sm text-gray-500 font-semibold">Peminjaman Aktif</p>
+            <span class="text-2xl">📚</span>
+        </div>
+        <p class="text-4xl font-extrabold text-gray-800 mt-4">
             {{ \App\Models\Loan::where('user_id', auth()->id())
-                ->whereNull('tanggal_kembali')
+                ->whereIn('status', ['pending', 'approved'])
                 ->count() }}
         </p>
     </div>
 
-    <!-- Total Peminjaman -->
-    <div class="rounded-lg shadow-lg p-6" style="background-color: #FFF1E6;">
-        <p class="text-sm font-semibold">📊 Total Peminjaman</p>
-        <p class="text-3xl font-bold mt-2">
+    <div class="bg-white rounded-3xl p-6 shadow hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+            <p class="text-sm text-gray-500 font-semibold">Total Peminjaman</p>
+            <span class="text-2xl">📊</span>
+        </div>
+        <p class="text-4xl font-extrabold text-gray-800 mt-4">
             {{ \App\Models\Loan::where('user_id', auth()->id())->count() }}
         </p>
     </div>
 
-    <!-- Sudah Dikembalikan -->
-    <div class="rounded-lg shadow-lg p-6" style="background-color: #FFF1E6;">
-        <p class="text-sm font-semibold">✅ Sudah Dikembalikan</p>
-        <p class="text-3xl font-bold mt-2">
-            {{ \App\Models\Loan::where('user_id', auth()->id())
-                ->whereNotNull('tanggal_kembali')
-                ->count() }}
+    <div class="bg-white rounded-3xl p-6 shadow hover:shadow-md transition">
+        <div class="flex items-center justify-between">
+            <p class="text-sm text-gray-500 font-semibold">Denda Pending</p>
+            <span class="text-2xl">💰</span>
+        </div>
+        <p class="text-3xl font-extrabold text-red-500 mt-4">
+            Rp {{ number_format(\App\Models\Loan::where('user_id', auth()->id())->where('denda', '>', 0)->where('denda_status', '!=', 'lunas')->sum('denda'), 0, ',', '.') }}
         </p>
     </div>
 
 </div>
 
-<!-- PEMINJAMAN SAYA -->
-<div class="rounded-lg shadow-lg p-6 mb-8" style="background-color: #DCEBFA;">
-    <h2 class="text-2xl font-bold mb-4">📋 Peminjaman Saya</h2>
+<!-- PINJAMAN AKTIF -->
+<div class="bg-white rounded-3xl shadow border border-gray-100 overflow-hidden">
+
+    <!-- Header -->
+    <div class="px-6 py-5 flex justify-between items-center border-b">
+        <h2 class="text-lg font-bold text-gray-800">📌 Pinjaman Aktif</h2>
+        <a href="{{ route('loans.index') }}" class="text-sm font-semibold text-emerald-600 hover:underline">
+            Lihat Semua →
+        </a>
+    </div>
 
     @php
-        $myLoans = \App\Models\Loan::where('user_id', auth()->id())
-            ->whereNull('tanggal_kembali')
-            ->with('tool')
-            ->orderBy('tanggal_pinjam', 'desc')
+        $activeLoans = \App\Models\Loan::where('user_id', auth()->id())
+            ->whereIn('status', ['pending', 'approved'])
+            ->with('book')
+            ->latest()
+            ->take(5)
             ->get();
     @endphp
 
-    @if($myLoans->count())
+    @if($activeLoans->count())
         <div class="overflow-x-auto">
-            <table class="w-full border-collapse">
-                <thead style="background-color: #CDEDEA;">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50 text-gray-500 uppercase text-xs">
                     <tr>
-                        <th class="px-4 py-2 text-left">Alat</th>
-                        <th class="px-4 py-2 text-left">Jumlah</th>
-                        <th class="px-4 py-2 text-left">Tanggal Pinjam</th>
-                        <th class="px-4 py-2 text-left">Tanggal Kembali</th>
-                        <th class="px-4 py-2 text-left">Status</th>
+                        <th class="px-6 py-4 text-left">Buku</th>
+                        <th class="px-6 py-4 text-center">Jumlah</th>
+                        <th class="px-6 py-4">Tanggal</th>
+                        <th class="px-6 py-4">Status</th>
                     </tr>
                 </thead>
-                <tbody>
-                    @foreach($myLoans as $loan)
-                    <tr class="border-b" style="background-color: #FFF7E6;">
-                        
-                        <td class="px-4 py-2">{{ $loan->tool->nama_alat ?? '-' }}</td>
-                        <td class="px-4 py-2">{{ $loan->jumlah }}</td>
-                        <td class="px-4 py-2">{{ $loan->tanggal_pinjam }}</td>
-                        <td class="px-4 py-2">{{ $loan->tanggal_kembali_target }}</td>
 
-                       
-
-                        <!-- STATUS -->
-                        <td class="px-4 py-2">
-                            @if($loan->status == 'dipinjam')
-                                <span class="text-green-600 font-semibold">Dipinjam</span>
-                            @elseif($loan->status == 'rejected')
-                                <span class="text-red-600 font-semibold">Ditolak</span>
-                            @else
-                                <span class="text-yellow-600 font-semibold">Menunggu</span>
-                            @endif
+                <tbody class="divide-y">
+                    @foreach($activeLoans as $loan)
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="px-6 py-4 font-semibold text-gray-800">
+                            {{ $loan->book->judul_buku ?? '-' }}
                         </td>
 
+                        <td class="px-6 py-4 text-center">
+                            {{ $loan->jumlah }}
+                        </td>
+
+                        <td class="px-6 py-4 text-gray-500">
+                            {{ $loan->tanggal_pinjam }}
+                        </td>
+
+                        <td class="px-6 py-4">
+                            @if($loan->status == 'approved')
+                                <span class="px-3 py-1 text-xs font-bold rounded-full bg-green-100 text-green-600">
+                                    ✔ Dipinjam
+                                </span>
+                            @elseif($loan->status == 'rejected')
+                                <span class="px-3 py-1 text-xs font-bold rounded-full bg-red-100 text-red-600">
+                                    ✖ Ditolak
+                                </span>
+                            @else
+                                <span class="px-3 py-1 text-xs font-bold rounded-full bg-yellow-100 text-yellow-600">
+                                    ⏳ Menunggu
+                                </span>
+                            @endif
+                        </td>
                     </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
     @else
-        <div class="text-center py-8">
-            <p>Tidak ada peminjaman aktif</p>
+        <div class="py-12 text-center">
+            <div class="text-5xl opacity-20 mb-3">📚</div>
+            <p class="text-gray-400">Belum ada peminjaman aktif</p>
+            <a href="{{ route('loans.create') }}"
+               class="inline-block mt-4 px-5 py-2 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition">
+               Pinjam Buku
+            </a>
         </div>
     @endif
-</div>
 
-<!-- RIWAYAT PEMINJAMAN -->
-<div class="rounded-lg shadow-lg p-6" style="background-color: #DCEBFA;">
-    <h2 class="text-2xl font-bold mb-4">📚 Riwayat Peminjaman</h2>
-
-    @php
-        $historyLoans = \App\Models\Loan::where('user_id', auth()->id())
-            ->whereNotNull('tanggal_kembali')
-            ->with('tool')
-            ->orderBy('tanggal_kembali', 'desc')
-            ->get();
-    @endphp
-
-    @if($historyLoans->count())
-        <div class="overflow-x-auto">
-            <table class="w-full border-collapse">
-                <thead style="background-color: #CDEDEA;">
-                    <tr>
-                        <th class="px-4 py-2 text-left">Alat</th>
-                        <th class="px-4 py-2 text-left">Jumlah</th>
-                        <th class="px-4 py-2 text-left">Tanggal Pinjam</th>
-                        <th class="px-4 py-2 text-left">Tanggal Kembali</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($historyLoans as $loan)
-                    <tr class="border-b" style="background-color: #FFF7E6;">
-                        <td class="px-4 py-2">{{ $loan->tool->nama_alat ?? '-' }}</td>
-                        <td class="px-4 py-2">{{ $loan->jumlah }}</td>
-                        <td class="px-4 py-2">{{ $loan->tanggal_pinjam }}</td>
-                        <td class="px-4 py-2">{{ $loan->tanggal_kembali }}</td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @else
-        <div class="text-center py-8">
-            <p>Belum ada riwayat peminjaman</p>
-        </div>
-    @endif
 </div>
 
 @endsection

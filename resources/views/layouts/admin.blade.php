@@ -3,111 +3,95 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - UKK Alat</title>
-
-    <!-- Sama seperti petugas -->
+    <title>Admin - Perpustakaan Digital</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
 </head>
-
-<body class="bg-slate-100">
+<body class="bg-slate-50 text-slate-800">
 
 <div class="flex min-h-screen">
 
     <!-- SIDEBAR -->
-    <aside class="w-64 bg-white border-r shadow-xl flex flex-col">
-
+    <aside class="w-64 bg-white border-r border-slate-200 shadow-sm flex flex-col hidden md:flex">
         <!-- LOGO -->
-        <div class="px-6 py-5 border-b bg-gradient-to-r from-blue-500 to-cyan-400 text-white">
-            <h1 class="text-xl font-bold tracking-wide flex items-center gap-2">
-                📚 <span>UKK Alat</span>
+        <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-center">
+            <h1 class="text-2xl font-bold tracking-tight text-teal-600 flex items-center gap-2">
+                📚 <span>PerpusApp</span>
             </h1>
-            <p class="text-xs opacity-80">Sistem Peminjaman Alat</p>
-        </div>
-
-        <!-- USER INFO -->
-        <div class="p-5 border-b bg-slate-50">
-            <div class="text-sm text-gray-500">Login sebagai</div>
-            <div class="font-semibold text-gray-800 text-base">
-                {{ auth()->user()->name }}
-            </div>
-            <span class="inline-block mt-2 px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-700">
-                {{ auth()->user()->role }}
-            </span>
         </div>
 
         <!-- MENU -->
-        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto text-sm">
+        <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto text-sm font-medium">
+            @if(auth()->user()->role === 'admin')
+                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.dashboard') ? 'bg-teal-50 text-teal-600' : 'text-slate-500 hover:bg-slate-50 hover:text-teal-600' }}">
+                    🏠 Dashboard
+                </a>
 
-            <!-- DASHBOARD -->
-            <a href="{{ route('dashboard') }}"
-               class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('dashboard') ? 'bg-blue-500 text-white shadow' : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600' }}">
-                🏠 Dashboard
-            </a>
+                <p class="pt-4 pb-2 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Master Data</p>
+                <a href="{{ route('books.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->is('books*') ? 'bg-teal-50 text-teal-600' : 'text-slate-500 hover:bg-slate-50 hover:text-teal-600' }}">
+                    📖 Data Buku
+                </a>
+                <a href="{{ route('categories.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->is('categories*') ? 'bg-teal-50 text-teal-600' : 'text-slate-500 hover:bg-slate-50 hover:text-teal-600' }}">
+                    🏷️ Kategori
+                </a>
 
-            <!-- MASTER DATA -->
-            <p class="pt-4 text-xs font-bold text-gray-400 uppercase">Master Data</p>
+                <p class="pt-4 pb-2 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Transaksi</p>
+                <a href="{{ route('admin.loans.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.loans.index') ? 'bg-teal-50 text-teal-600' : 'text-slate-500 hover:bg-slate-50 hover:text-teal-600' }}">
+                    🔄 Peminjaman
+                </a>
+                <a href="{{ route('admin.return-requests') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.return-requests') ? 'bg-teal-50 text-teal-600' : 'text-slate-500 hover:bg-slate-50 hover:text-teal-600' }}">
+                    📩 Pengajuan Kembali
+                </a>
+                <a href="{{ route('admin.payments.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.payments.*') ? 'bg-teal-50 text-teal-600' : 'text-slate-500 hover:bg-slate-50 hover:text-teal-600' }}">
+                    💰 Verifikasi Denda
+                </a>
 
-            <a href="{{ route('tools.index') }}"
-               class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('tools*') ? 'bg-blue-500 text-white shadow' : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600' }}">
-                📦 Data Alat
-            </a>
-
-            <a href="{{ route('categories.index') }}"
-               class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('categories*') ? 'bg-blue-500 text-white shadow' : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600' }}">
-                🏷️ Kategori
-            </a>
-
-            <!-- TRANSAKSI -->
-            <p class="pt-4 text-xs font-bold text-gray-400 uppercase">Transaksi</p>
-
-            <a href="{{ route('loans.index') }}"
-               class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('loans*') ? 'bg-blue-500 text-white shadow' : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600' }}">
-                🔄 Data Peminjaman
-            </a>
-
-            <a href="{{ route('returns.index') }}"
-               class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('returns*') ? 'bg-blue-500 text-white shadow' : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600' }}">
-                ↩️ Pengembalian
-            </a>
-
-            <!-- ADMIN -->
-            <p class="pt-4 text-xs font-bold text-gray-400 uppercase">Administrator</p>
-
-            <a href="{{ route('users.index') }}"
-               class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('users*') ? 'bg-blue-500 text-white shadow' : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600' }}">
-                👥 Manajemen User
-            </a>
-
-            <a href="{{ route('activity-logs.index') }}"
-               class="flex items-center gap-3 px-4 py-2 rounded-lg transition-all
-               {{ request()->is('activity-logs*') ? 'bg-blue-500 text-white shadow' : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600' }}">
-                📊 Log Aktivitas
-            </a>
-
+                <p class="pt-4 pb-2 px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Administrator</p>
+                <a href="{{ route('users.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->is('users*') ? 'bg-teal-50 text-teal-600' : 'text-slate-500 hover:bg-slate-50 hover:text-teal-600' }}">
+                    👥 Manajemen User
+                </a>
+                <a href="{{ route('activity-logs.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->is('activity-logs*') ? 'bg-teal-50 text-teal-600' : 'text-slate-500 hover:bg-slate-50 hover:text-teal-600' }}">
+                    📊 Log Aktivitas
+                </a>
+            @endif
         </nav>
-
-        <!-- LOGOUT -->
-        <form method="POST" action="{{ route('logout') }}" class="p-4 border-t">
-            @csrf
-            <button class="w-full py-2 rounded-lg bg-red-500 text-white font-semibold hover:bg-red-600 transition">
-                🚪 Logout
-            </button>
-        </form>
-
     </aside>
 
-    <!-- CONTENT -->
-    <main class="flex-1 p-8 overflow-x-auto">
-        <div class="max-w-7xl mx-auto">
-            @yield('content')
-        </div>
-    </main>
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        
+        <!-- TOPBAR -->
+        <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-6 shrink-0">
+            <div class="flex items-center gap-4">
+                <h2 class="text-xl font-bold text-slate-800 tracking-tight">Admin Dashboard</h2>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right hidden md:block">
+                    <p class="text-sm font-semibold text-slate-800">{{ auth()->user()->name }}</p>
+                    <p class="text-xs text-slate-500 capitalize">{{ auth()->user()->role }}</p>
+                </div>
+                <div class="h-10 w-10 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-bold">
+                    {{ substr(auth()->user()->name, 0, 1) }}
+                </div>
+                <form method="POST" action="{{ route('logout') }}" class="ml-2 border-l pl-4 border-slate-200">
+                    @csrf
+                    <button class="text-sm font-semibold text-slate-500 hover:text-red-500 transition">
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <main class="flex-1 overflow-y-auto p-6 md:p-8">
+            <div class="max-w-7xl mx-auto">
+                @yield('content')
+            </div>
+        </main>
+    </div>
 
 </div>
 
